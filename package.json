@@ -27,7 +27,7 @@
     "clean": "rm -rf dist",
     "test": "node --test dist/**/*.test.js",
     "pretest": "tsc",
-    "prepublishOnly": "npm run clean && npm run build"
+    "prepublishOnly": "npm run clean && npm run build && npm test"
   },
   "keywords": [
     "otp",
