@@ -9,7 +9,7 @@ Lightweight OTP (One-Time Password) library for TypeScript/Node.js with pluggabl
 - One active OTP per login (upsert semantics)
 - Configurable TTL and code length
 - Pluggable `Repository` and `Sender` interfaces — bring your own storage and delivery
-- Zero external dependencies (Node.js built-ins only)
+- Built-in repository implementations: In-Memory, PostgreSQL, SQLite, MongoDB
 
 ## Install
 
@@ -23,8 +23,9 @@ npm install @mrmelphin/otp-lib
 import { OtpService, DEFAULT_CONFIG } from "@mrmelphin/otp-lib";
 import type { Repository, Sender } from "@mrmelphin/otp-lib";
 
-// Implement Repository and Sender interfaces for your stack
-const repo: Repository = /* your implementation */;
+import { createMemoryRepository } from "@mrmelphin/otp-lib";
+
+const repo = createMemoryRepository();
 const sender: Sender = /* your implementation */;
 
 const svc = new OtpService(repo, sender, DEFAULT_CONFIG);
@@ -86,6 +87,83 @@ interface OtpRecord {
   otp: string;       // SHA-256(login + code)
   createdAt: Date;
 }
+```
+
+## Repositories
+
+The library ships with four ready-to-use repository implementations. Each can be imported from the main package or directly from `@mrmelphin/otp-lib/repo/*`. Driver dependencies are optional peer deps — install only what you need.
+
+### In-Memory
+
+Zero dependencies. Useful for tests and prototyping — data is lost on process restart.
+
+```typescript
+import { createMemoryRepository } from "@mrmelphin/otp-lib";
+
+const repo = createMemoryRepository();
+```
+
+### PostgreSQL
+
+Uses any `pg`-compatible client or pool.
+
+```bash
+npm install pg
+```
+
+```typescript
+import { Pool } from "pg";
+import { createPostgresRepository, createPostgresSchema } from "@mrmelphin/otp-lib";
+
+const pool = new Pool({ connectionString: "postgres://localhost:5432/mydb" });
+
+// Create table and indexes (call once, e.g. on app startup)
+await createPostgresSchema(pool);
+
+const repo = createPostgresRepository(pool);
+// Optional: createPostgresRepository(pool, { tableName: "custom_otp" })
+```
+
+### SQLite
+
+Uses `better-sqlite3` (synchronous driver, wrapped in async interface).
+
+```bash
+npm install better-sqlite3
+```
+
+```typescript
+import Database from "better-sqlite3";
+import { createSqliteRepository, createSqliteSchema } from "@mrmelphin/otp-lib";
+
+const db = new Database("otp.db");
+
+// Create table and indexes (call once)
+createSqliteSchema(db);
+
+const repo = createSqliteRepository(db);
+// Optional: createSqliteRepository(db, { tableName: "custom_otp" })
+```
+
+### MongoDB
+
+Uses the official `mongodb` driver — pass a `Collection`.
+
+```bash
+npm install mongodb
+```
+
+```typescript
+import { MongoClient } from "mongodb";
+import { createMongoRepository, createMongoSchema } from "@mrmelphin/otp-lib";
+
+const client = new MongoClient("mongodb://localhost:27017");
+const coll = client.db("mydb").collection("otp");
+
+// Create indexes (call once)
+await createMongoSchema(coll);
+
+const repo = createMongoRepository(coll);
 ```
 
 ## Testing

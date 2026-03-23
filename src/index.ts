@@ -2,3 +2,10 @@ export { generateOtp, buildRecord, sha256Hex, validateConfig, DEFAULT_CONFIG, MI
 export { OtpService } from "./service.js";
 export type { GenerateResult } from "./service.js";
 export type { OtpRecord, OtpConfig, Repository, Sender } from "./types.js";
+export { createMemoryRepository } from "./repo/memory.js";
+export { createPostgresRepository, createPostgresSchema } from "./repo/postgres.js";
+export type { PgClient, PostgresOptions } from "./repo/postgres.js";
+export { createSqliteRepository, createSqliteSchema } from "./repo/sqlite.js";
+export type { SqliteDatabase, SqliteStatement, SqliteOptions } from "./repo/sqlite.js";
+export { createMongoRepository, createMongoSchema } from "./repo/mongo.js";
+export type { MongoCollection } from "./repo/mongo.js";
