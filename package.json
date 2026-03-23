@@ -2,14 +2,48 @@
   "name": "@mrmelphin/otp-lib",
   "version": "0.1.0",
   "description": "OTP (One-Time Password) library with pluggable storage and delivery",
+  "author": "mrMelphin <mrmelphin@gmail.com>",
+  "license": "MIT",
+  "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "build": "tsc",
+    "clean": "rm -rf dist",
     "test": "node --test dist/**/*.test.js",
-    "pretest": "tsc"
+    "pretest": "tsc",
+    "prepublishOnly": "npm run clean && npm run build"
   },
-  "license": "MIT",
+  "keywords": [
+    "otp",
+    "one-time-password",
+    "2fa",
+    "verification",
+    "authentication"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mistermelphin/otp-lib-ts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/mistermelphin/otp-lib-ts/issues"
+  },
+  "homepage": "https://github.com/mistermelphin/otp-lib-ts#readme",
   "devDependencies": {
     "typescript": "^5.7.0",
     "@types/node": "^22.0.0"
